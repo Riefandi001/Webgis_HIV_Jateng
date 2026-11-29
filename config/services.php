@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'webgis_admin' => [
+        'email' => env('WEBGIS_ADMIN_EMAIL'),
+        'password' => env('WEBGIS_ADMIN_PASSWORD'),
+    ],
+
 ];

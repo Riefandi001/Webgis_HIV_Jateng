@@ -51,10 +51,22 @@ class PetaController extends Controller
                 'aksesibilitas',
             ]);
 
+        $summary = [
+            'total_tunarungu' => $kecamatans->sum('jumlah_tunarungu'),
+            'total_ringan' => $kecamatans->sum('kategori_ringan'),
+            'total_sedang' => $kecamatans->sum('kategori_sedang'),
+            'total_berat' => $kecamatans->sum('kategori_berat'),
+            'total_abd' => $kecamatans->sum('pengguna_abd'),
+            'total_bisindo' => $kecamatans->sum('pengguna_bisindo'),
+            'total_fasilitas' => $fasilitasPendukung->count(),
+        ];
+
         return response()->json([
             'tahun' => $tahun,
             'kecamatans' => $kecamatans,
             'fasilitas_pendukung' => $fasilitasPendukung,
+            'summary' => $summary,
+            'rekapitulasi' => $summary,
         ]);
     }
 }

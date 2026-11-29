@@ -1,0 +1,198 @@
+@extends('layouts.app')
+
+@section('title', 'Dashboard Statistik - WebGIS Tunarungu Kabupaten Semarang')
+
+@section('content')
+    <main class="container py-4">
+        <div class="mb-4">
+            <h1 class="h2">Dashboard Statistik</h1>
+            <p class="text-secondary mb-0">Tren tahunan, perbandingan kecamatan, dan penggunaan alat bantu komunikasi.</p>
+        </div>
+
+        <div class="alert alert-info" role="note">
+            Angka statistik 2024–2026 pada dashboard merupakan data simulasi untuk demonstrasi. Informasi jadwal fasilitas perlu dikonfirmasi langsung.
+        </div>
+
+        <div class="row g-3">
+            <section class="col-12" aria-labelledby="trend-heading">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h2 class="h5" id="trend-heading">Tren jumlah tunarungu 2024–2026</h2>
+                        <div class="chart-container" style="height: 320px">
+                            <canvas id="trend-chart" role="img" aria-label="Grafik tren jumlah tunarungu dari 2024 sampai 2026"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="col-12 col-xl-8" aria-labelledby="district-heading">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                            <h2 class="h5 mb-0" id="district-heading">Perbandingan per kecamatan</h2>
+                            <div>
+                                <label class="form-label visually-hidden" for="statistics-year">Tahun perbandingan kecamatan</label>
+                                <select class="form-select form-select-sm" id="statistics-year">
+                                    <option value="2024">2024</option>
+                                    <option value="2025">2025</option>
+                                    <option value="2026" selected>2026</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="chart-container" style="height: 640px">
+                            <canvas id="district-chart" role="img" aria-label="Grafik batang perbandingan jumlah tunarungu di 19 kecamatan"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="col-12 col-xl-4" aria-labelledby="communication-heading">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h2 class="h5" id="communication-heading">Rasio ABD dan BISINDO</h2>
+                        <p class="small text-secondary">Total agregat pengguna pada tahun terpilih.</p>
+                        <div class="chart-container" style="height: 360px">
+                            <canvas id="communication-chart" role="img" aria-label="Grafik donat total pengguna ABD dan BISINDO"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <p class="small text-secondary mt-3" id="statistics-status" role="status" aria-live="polite">Memuat statistik...</p>
+    </main>
+@endsection
+
+@push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        const statisticsYears = [2024, 2025, 2026];
+        const statisticsStatus = document.getElementById('statistics-status');
+        const statisticsYear = document.getElementById('statistics-year');
+        const apiUrl = @json(route('api.data-peta'));
+        const numberFormat = new Intl.NumberFormat('id-ID');
+        const statisticsData = new Map();
+        let trendChart;
+        let districtChart;
+        let communicationChart;
+
+        async function fetchStatistics() {
+            const responses = await Promise.all(statisticsYears.map((year) => {
+                return fetch(`${apiUrl}?tahun=${year}`, {
+                    headers: { Accept: 'application/json' },
+                });
+            }));
+
+            const failedResponse = responses.find((response) => !response.ok);
+            if (failedResponse) {
+                throw new Error(`Permintaan statistik gagal (${failedResponse.status}).`);
+            }
+
+            const data = await Promise.all(responses.map((response) => response.json()));
+            data.forEach((yearData) => statisticsData.set(Number(yearData.tahun), yearData));
+        }
+
+        function renderCharts() {
+            const selectedData = statisticsData.get(Number(statisticsYear.value));
+
+            if (!selectedData) {
+                return;
+            }
+
+            const yearTotals = statisticsYears.map((year) => statisticsData.get(year).summary.total_tunarungu);
+
+            if (!trendChart) {
+                trendChart = new Chart(document.getElementById('trend-chart'), {
+                    type: 'line',
+                    data: {
+                        labels: statisticsYears,
+                        datasets: [{
+                            label: 'Jumlah tunarungu',
+                            data: yearTotals,
+                            borderColor: '#087e8b',
+                            backgroundColor: 'rgba(8, 126, 139, 0.15)',
+                            fill: true,
+                            tension: 0.25,
+                        }],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true } },
+                    },
+                });
+            } else {
+                trendChart.data.datasets[0].data = yearTotals;
+                trendChart.update();
+            }
+
+            const districts = selectedData.kecamatans;
+            districtChart.data.labels = districts.map((district) => district.nama_kecamatan);
+            districtChart.data.datasets[0].data = districts.map((district) => district.jumlah_tunarungu);
+            districtChart.update();
+
+            communicationChart.data.datasets[0].data = [
+                selectedData.summary.total_abd,
+                selectedData.summary.total_bisindo,
+            ];
+            communicationChart.update();
+        }
+
+        function createComparisonCharts() {
+            districtChart = new Chart(document.getElementById('district-chart'), {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Jumlah tunarungu',
+                        data: [],
+                        backgroundColor: '#2b8cbe',
+                    }],
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { x: { beginAtZero: true } },
+                },
+            });
+
+            communicationChart = new Chart(document.getElementById('communication-chart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['ABD', 'BISINDO'],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: ['#075985', '#a16207'],
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => `${context.label}: ${numberFormat.format(context.raw)}`,
+                            },
+                        },
+                    },
+                },
+            });
+        }
+
+        statisticsYear.addEventListener('change', renderCharts);
+
+        async function initializeStatistics() {
+            try {
+                await fetchStatistics();
+                createComparisonCharts();
+                renderCharts();
+                statisticsStatus.textContent = 'Statistik 2024–2026 berhasil dimuat.';
+            } catch (error) {
+                console.error(error);
+                statisticsStatus.textContent = 'Statistik gagal dimuat. Periksa koneksi lalu muat ulang halaman.';
+            }
+        }
+
+        initializeStatistics();
+    </script>
+@endpush
