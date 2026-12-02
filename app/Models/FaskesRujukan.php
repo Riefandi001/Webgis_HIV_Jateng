@@ -2,24 +2,21 @@
 
 namespace App\Models;
 
-use Database\Factories\FasilitasPendukungFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable([
-    'nama_fasilitas',
+    'nama_faskes',
     'jenis',
+    'kab_kota',
+    'kecamatan',
     'alamat',
     'latitude',
     'longitude',
-    'aksesibilitas',
+    'layanan_leptospirosis',
 ])]
-class FasilitasPendukung extends Model
+class FaskesRujukan extends Model
 {
-    /** @use HasFactory<FasilitasPendukungFactory> */
-    use HasFactory;
-
     /**
      * Get the attributes that should be cast.
      *
@@ -30,6 +27,7 @@ class FasilitasPendukung extends Model
         return [
             'latitude' => 'float',
             'longitude' => 'float',
+            'layanan_leptospirosis' => 'array',
         ];
     }
 }

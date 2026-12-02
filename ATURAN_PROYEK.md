@@ -46,7 +46,11 @@ php artisan boost:install
 Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
 </laravel-boost-guidelines>
 
-# Aturan Proyek WebGIS Penyandang Tunarungu
-- Stack: Laravel (Blade), MySQL, Bootstrap 5 (CDN), dan Leaflet.js (CDN) + OpenStreetMap.
+## Aturan Proyek WebGIS Leptospirosis Semarang Raya
+- Tema: WebGIS Surveilans Kasus Leptospirosis & Korelasi Faktor Risiko Banjir/Rob di Kota Semarang dan Kabupaten Semarang.
+- Stack: Laravel 13 (Blade), MySQL, Bootstrap 5 (CDN), Leaflet.js (CDN) + OpenStreetMap, Chart.js (CDN).
 - Jangan gunakan Tailwind CSS, React, atau Vue.
-- Seluruh data dan filter tahun wajib periode 2024–2026 (dilarang tahun 2023 ke bawah).
+- Periode data: Wajib hanya tahun 2024, 2025, dan 2026 (dilarang menampilkan atau memvalidasi tahun 2023 ke bawah).
+- Batas peta: Terkunci pada wilayah Kota dan Kabupaten Semarang (35 kecamatan).
+- Aplikasi adalah portal pemantauan publik tanpa route, controller, view, seeder, atau navigasi login/admin.
+- Data kasus dan lokasi di lingkungan demonstrasi adalah simulasi/indikatif sampai diverifikasi dari sumber resmi.

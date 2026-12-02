@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\FasilitasPendukung;
-use App\Models\Kecamatan;
+use App\Models\FaskesRujukan;
+use App\Models\KasusLeptospirosis;
+use App\Models\TitikRawanBanjir;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -23,50 +24,66 @@ class PetaController extends Controller
         ]);
 
         $tahun = (int) ($validated['tahun'] ?? 2026);
-
-        $kecamatans = Kecamatan::query()
+        $kasusPerKecamatan = KasusLeptospirosis::query()
             ->where('tahun', $tahun)
-            ->orderBy('kode_kecamatan')
+            ->orderBy('kode_kec')
             ->get([
-                'kode_kecamatan',
+                'kode_kec',
                 'nama_kecamatan',
+                'kab_kota',
                 'tahun',
-                'jumlah_tunarungu',
-                'kategori_ringan',
-                'kategori_sedang',
-                'kategori_berat',
-                'pengguna_abd',
-                'pengguna_bisindo',
+                'jumlah_kasus',
+                'jumlah_meninggal',
+                'status_risiko_banjir',
+                'kepadatan_penduduk',
             ]);
-
-        $fasilitasPendukung = FasilitasPendukung::query()
-            ->orderBy('jenis')
-            ->orderBy('nama_fasilitas')
+        $faskesRujukan = FaskesRujukan::query()
+            ->orderBy('kab_kota')
+            ->orderBy('nama_faskes')
             ->get([
-                'nama_fasilitas',
+                'nama_faskes',
                 'jenis',
+                'kab_kota',
+                'kecamatan',
                 'alamat',
                 'latitude',
                 'longitude',
-                'aksesibilitas',
+                'layanan_leptospirosis',
             ]);
-
-        $summary = [
-            'total_tunarungu' => $kecamatans->sum('jumlah_tunarungu'),
-            'total_ringan' => $kecamatans->sum('kategori_ringan'),
-            'total_sedang' => $kecamatans->sum('kategori_sedang'),
-            'total_berat' => $kecamatans->sum('kategori_berat'),
-            'total_abd' => $kecamatans->sum('pengguna_abd'),
-            'total_bisindo' => $kecamatans->sum('pengguna_bisindo'),
-            'total_fasilitas' => $fasilitasPendukung->count(),
-        ];
+        $titikRawanBanjir = TitikRawanBanjir::query()
+            ->orderBy('kab_kota')
+            ->orderBy('kecamatan')
+            ->orderBy('nama_lokasi')
+            ->get([
+                'nama_lokasi',
+                'kecamatan',
+                'kab_kota',
+                'jenis_genangan',
+                'latitude',
+                'longitude',
+                'radius_risiko_meter',
+            ]);
+        $totalKasus = $kasusPerKecamatan->sum('jumlah_kasus');
+        $totalMeninggal = $kasusPerKecamatan->sum('jumlah_meninggal');
 
         return response()->json([
             'tahun' => $tahun,
-            'kecamatans' => $kecamatans,
-            'fasilitas_pendukung' => $fasilitasPendukung,
-            'summary' => $summary,
-            'rekapitulasi' => $summary,
+            'kasus_per_kecamatan' => $kasusPerKecamatan,
+            'faskes_rujukans' => $faskesRujukan,
+            'titik_rawan_banjirs' => $titikRawanBanjir,
+            'rekapitulasi' => [
+                'total_kasus' => $totalKasus,
+                'total_meninggal' => $totalMeninggal,
+                'cfr_persen' => $totalKasus === 0 ? 0 : round(($totalMeninggal / $totalKasus) * 100, 2),
+                'total_kecamatan_risiko_tinggi' => $kasusPerKecamatan
+                    ->where('status_risiko_banjir', 'Tinggi')
+                    ->count(),
+                'total_faskes' => $faskesRujukan->count(),
+            ],
+            'metadata' => [
+                'kasus' => 'Data simulasi deterministik untuk demonstrasi, bukan laporan surveilans resmi.',
+                'lokasi' => 'Koordinat, jenis layanan, dan radius risiko merupakan data referensi/indikatif; verifikasi kepada faskes, BPBD, dan survei lapangan diperlukan.',
+            ],
         ]);
     }
 }

@@ -2,10 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\FasilitasPendukung;
-use App\Models\Kecamatan;
-use Database\Seeders\FasilitasPendukungSeeder;
-use Database\Seeders\KecamatanSeeder;
+use App\Models\FaskesRujukan;
+use App\Models\KasusLeptospirosis;
+use App\Models\TitikRawanBanjir;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -13,146 +12,91 @@ class WebGisDataSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_seeders_create_three_years_of_consistent_kecamatan_data_and_facilities(): void
+    public function test_database_seeder_loads_all_districts_for_each_surveillance_year(): void
     {
-        Kecamatan::factory()->create([
-            'kode_kecamatan' => '327301',
-            'nama_kecamatan' => 'Bandung Kulon',
-            'tahun' => 2024,
-        ]);
-        FasilitasPendukung::factory()->create([
-            'nama_fasilitas' => 'RSUD Kota Bandung',
-        ]);
-        Kecamatan::factory()->create([
-            'kode_kecamatan' => '337410',
-            'nama_kecamatan' => 'Tembalang',
-            'tahun' => 2026,
-        ]);
-        FasilitasPendukung::factory()->create([
-            'nama_fasilitas' => 'RSUD Simulasi Pedurungan',
-        ]);
-
         $this->seed();
-        $this->seed(KecamatanSeeder::class);
-        $this->seed(FasilitasPendukungSeeder::class);
 
-        $this->assertSame(57, Kecamatan::count());
-        $this->assertSame(19, Kecamatan::where('tahun', 2024)->count());
-        $this->assertSame(19, Kecamatan::where('tahun', 2025)->count());
-        $this->assertSame(19, Kecamatan::where('tahun', 2026)->count());
-        $this->assertSame(
-            0,
-            Kecamatan::query()
-                ->whereRaw('jumlah_tunarungu != kategori_ringan + kategori_sedang + kategori_berat')
-                ->count(),
-        );
-        $this->assertSame(
-            0,
-            Kecamatan::query()->whereBetween('kode_kecamatan', ['327301', '327330'])->count(),
-        );
-        $this->assertDatabaseMissing('kecamatans', [
-            'kode_kecamatan' => '337410',
+        $this->assertSame(105, KasusLeptospirosis::count());
+        $this->assertSame(35, KasusLeptospirosis::where('tahun', 2024)->count());
+        $this->assertSame(35, KasusLeptospirosis::where('tahun', 2025)->count());
+        $this->assertSame(35, KasusLeptospirosis::where('tahun', 2026)->count());
+        $this->assertDatabaseHas('kasus_leptospirosis', [
+            'kode_kec' => '33.74.05',
+            'nama_kecamatan' => 'Genuk',
+            'kab_kota' => 'Kota Semarang',
             'tahun' => 2026,
+            'status_risiko_banjir' => 'Tinggi',
         ]);
-
-        $this->assertSame(12, FasilitasPendukung::count());
-        $this->assertDatabaseMissing('fasilitas_pendukungs', [
-            'nama_fasilitas' => 'RSUD Kota Bandung',
-        ]);
-        $this->assertDatabaseMissing('fasilitas_pendukungs', [
-            'nama_fasilitas' => 'RSUD Simulasi Pedurungan',
-        ]);
-        $this->assertSame(
-            0,
-            FasilitasPendukung::query()
-                ->whereNotIn('jenis', ['Poli THT', 'RSUD', 'SLB-B', 'Layanan JBI'])
-                ->count(),
-        );
 
         $geoJson = json_decode(
-            file_get_contents(public_path('geojson/kecamatan.geojson')),
+            file_get_contents(public_path('geojson/semarang_35_kecamatan.geojson')),
             true,
             flags: JSON_THROW_ON_ERROR,
         );
-        $geoJsonDistricts = [];
+        $expectedDistricts = [];
         foreach ($geoJson['features'] as $feature) {
-            $geoJsonDistricts[$feature['properties']['kode_kec']] = $feature['properties']['kecamatan'];
+            $properties = $feature['properties'];
+            $expectedDistricts[$properties['kode_kec']] = [
+                'nama_kecamatan' => $properties['kecamatan'],
+                'kab_kota' => $properties['kab_kota'] === 'Semarang' ? 'Kabupaten Semarang' : 'Kota Semarang',
+            ];
         }
 
-        $seededDistricts = Kecamatan::query()
-            ->where('tahun', 2024)
-            ->get(['kode_kecamatan', 'nama_kecamatan'])
-            ->mapWithKeys(fn (Kecamatan $kecamatan): array => [
-                $kecamatan->kode_kecamatan => $kecamatan->nama_kecamatan,
+        $actualDistricts = KasusLeptospirosis::query()
+            ->where('tahun', 2026)
+            ->orderBy('kode_kec')
+            ->get(['kode_kec', 'nama_kecamatan', 'kab_kota'])
+            ->mapWithKeys(fn (KasusLeptospirosis $case): array => [
+                $case->kode_kec => [
+                    'nama_kecamatan' => $case->nama_kecamatan,
+                    'kab_kota' => $case->kab_kota,
+                ],
             ])
             ->all();
-        ksort($geoJsonDistricts);
-        ksort($seededDistricts);
+        ksort($expectedDistricts);
+        ksort($actualDistricts);
 
-        $this->assertSame($geoJsonDistricts, $seededDistricts);
-        $outsideFacilities = FasilitasPendukung::query()
-            ->get()
-            ->filter(fn (FasilitasPendukung $fasilitas): bool => ! $this->geoJsonContainsPoint(
-                $geoJson['features'],
-                $fasilitas->longitude,
-                $fasilitas->latitude,
-            ));
-
-        $this->assertSame(0, $outsideFacilities->count());
+        $this->assertSame($expectedDistricts, $actualDistricts);
+        $this->assertDatabaseHas('kasus_leptospirosis', [
+            'kode_kec' => '33.22.10',
+            'nama_kecamatan' => 'Ambarawa',
+            'kab_kota' => 'Kabupaten Semarang',
+            'tahun' => 2024,
+            'status_risiko_banjir' => 'Tinggi',
+        ]);
     }
 
-    /**
-     * @param  array<int, array<string, mixed>>  $features
-     */
-    private function geoJsonContainsPoint(array $features, float $longitude, float $latitude): bool
+    public function test_database_seeder_loads_at_least_fifteen_referral_facilities_and_twelve_flood_points(): void
     {
-        foreach ($features as $feature) {
-            $geometry = $feature['geometry'];
-            $polygons = $geometry['type'] === 'Polygon'
-                ? [$geometry['coordinates']]
-                : $geometry['coordinates'];
+        $this->seed();
 
-            foreach ($polygons as $polygon) {
-                if (! $this->pointIsInRing($longitude, $latitude, $polygon[0])) {
-                    continue;
-                }
-
-                foreach (array_slice($polygon, 1) as $hole) {
-                    if ($this->pointIsInRing($longitude, $latitude, $hole)) {
-                        continue 2;
-                    }
-                }
-
-                return true;
-            }
-        }
-
-        return false;
+        $this->assertSame(19, FaskesRujukan::count());
+        $this->assertSame(12, TitikRawanBanjir::count());
+        $this->assertDatabaseHas('faskes_rujukans', [
+            'nama_faskes' => 'RSUP Dr. Kariadi',
+            'jenis' => 'RSUP',
+        ]);
+        $this->assertDatabaseHas('faskes_rujukans', [
+            'nama_faskes' => 'RSUD KRMT Wongsonegoro',
+            'jenis' => 'RSUD',
+        ]);
+        $this->assertDatabaseHas('faskes_rujukans', [
+            'nama_faskes' => 'RSUD dr. Gondo Suwarno',
+            'kab_kota' => 'Kabupaten Semarang',
+        ]);
+        $this->assertDatabaseHas('titik_rawan_banjirs', [
+            'nama_lokasi' => 'Tambak Lorok, Tanjung Mas',
+            'jenis_genangan' => 'Banjir Rob',
+        ]);
     }
 
-    /**
-     * @param  array<int, array{0: float, 1: float}>  $ring
-     */
-    private function pointIsInRing(float $longitude, float $latitude, array $ring): bool
+    public function test_database_seeder_is_repeatable_without_duplicate_records(): void
     {
-        $inside = false;
-        $previousIndex = count($ring) - 1;
+        $this->seed();
+        $this->seed();
 
-        foreach ($ring as $currentIndex => $position) {
-            $previous = $ring[$previousIndex];
-            $crossesLatitude = ($position[1] > $latitude) !== ($previous[1] > $latitude);
-
-            if (
-                $crossesLatitude
-                && $longitude < ($previous[0] - $position[0]) * ($latitude - $position[1])
-                    / ($previous[1] - $position[1]) + $position[0]
-            ) {
-                $inside = ! $inside;
-            }
-
-            $previousIndex = $currentIndex;
-        }
-
-        return $inside;
+        $this->assertSame(105, KasusLeptospirosis::count());
+        $this->assertSame(19, FaskesRujukan::count());
+        $this->assertSame(12, TitikRawanBanjir::count());
     }
 }
