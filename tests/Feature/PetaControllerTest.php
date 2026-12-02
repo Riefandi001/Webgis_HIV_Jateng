@@ -5,16 +5,25 @@ namespace Tests\Feature;
 use App\Models\FaskesRujukan;
 use App\Models\KasusLeptospirosis;
 use App\Models\TitikRawanBanjir;
+use Database\Seeders\LegacyWebGisSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class PetaControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_home_page_displays_the_leptospirosis_surveillance_dashboard(): void
+    public function test_legacy_page_displays_the_leptospirosis_surveillance_dashboard(): void
     {
-        $this->get('/')
+        Cache::put(config('services.leptospirosis.cache_keys.last_synced_at'), '2026-12-02T10:00:00+07:00');
+        Cache::put(config('services.leptospirosis.cache_keys.weather_alert'), [
+            'level' => 'Tinggi',
+            'summary' => 'Kota Semarang: Hujan lebat',
+            'max_rainfall_mm' => 62.5,
+        ]);
+
+        $this->get('/legacy')
             ->assertOk()
             ->assertViewIs('peta.index')
             ->assertSee('WebGIS Surveilans Kasus Leptospirosis')
@@ -45,6 +54,12 @@ class PetaControllerTest extends TestCase
             ->assertSee('Perbesar tinggi peta')
             ->assertSee('<html lang="id" data-bs-theme="light">', false)
             ->assertSee('tile.openstreetmap.org', false)
+            ->assertSee('Kewaspadaan Cuaca BMKG: Tinggi')
+            ->assertSee('Prakiraan curah hujan maksimum: 62,5 mm')
+            ->assertSee('Pembaruan Data Otomatis Terakhir:')
+            ->assertDontSee('decrease-font', false)
+            ->assertDontSee('increase-font', false)
+            ->assertDontSee('fontSize', false)
             ->assertDontSee('webgis-theme', false)
             ->assertDontSee('localStorage', false)
             ->assertDontSee('theme-selector', false)
@@ -57,7 +72,7 @@ class PetaControllerTest extends TestCase
 
     public function test_api_returns_all_35_case_districts_matching_geojson_names_case_insensitively(): void
     {
-        $this->seed();
+        $this->seed(LegacyWebGisSeeder::class);
 
         $geoJson = json_decode(
             file_get_contents(public_path('geojson/semarang_35_kecamatan.geojson')),

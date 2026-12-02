@@ -1,0 +1,106 @@
+kode_wilayah,kab_kota,tahun,periode,jumlah_tes_hiv,odhiv_baru,positivity_rate
+33.01,Kabupaten Cilacap,2024,Tahunan (Jan-Des 2024),56711,263,0.46
+33.02,Kabupaten Banyumas,2024,Tahunan (Jan-Des 2024),34759,390,1.12
+33.03,Kabupaten Purbalingga,2024,Tahunan (Jan-Des 2024),30698,105,0.34
+33.04,Kabupaten Banjarnegara,2024,Tahunan (Jan-Des 2024),24273,102,0.42
+33.05,Kabupaten Kebumen,2024,Tahunan (Jan-Des 2024),32134,187,0.58
+33.06,Kabupaten Purworejo,2024,Tahunan (Jan-Des 2024),14198,80,0.56
+33.07,Kabupaten Wonosobo,2024,Tahunan (Jan-Des 2024),23954,93,0.39
+33.08,Kabupaten Magelang,2024,Tahunan (Jan-Des 2024),19722,73,0.37
+33.09,Kabupaten Boyolali,2024,Tahunan (Jan-Des 2024),24379,178,0.73
+33.10,Kabupaten Klaten,2024,Tahunan (Jan-Des 2024),16616,141,0.85
+33.11,Kabupaten Sukoharjo,2024,Tahunan (Jan-Des 2024),33533,136,0.41
+33.12,Kabupaten Wonogiri,2024,Tahunan (Jan-Des 2024),13618,107,0.79
+33.13,Kabupaten Karanganyar,2024,Tahunan (Jan-Des 2024),19055,150,0.79
+33.14,Kabupaten Sragen,2024,Tahunan (Jan-Des 2024),23274,227,0.98
+33.15,Kabupaten Grobogan,2024,Tahunan (Jan-Des 2024),40763,200,0.49
+33.16,Kabupaten Blora,2024,Tahunan (Jan-Des 2024),15892,223,1.4
+33.17,Kabupaten Rembang,2024,Tahunan (Jan-Des 2024),27426,153,0.56
+33.18,Kabupaten Pati,2024,Tahunan (Jan-Des 2024),48700,359,0.74
+33.19,Kabupaten Kudus,2024,Tahunan (Jan-Des 2024),15308,152,0.99
+33.20,Kabupaten Jepara,2024,Tahunan (Jan-Des 2024),31857,155,0.49
+33.21,Kabupaten Demak,2024,Tahunan (Jan-Des 2024),38576,173,0.45
+33.22,Kabupaten Semarang,2024,Tahunan (Jan-Des 2024),27568,141,0.51
+33.23,Kabupaten Temanggung,2024,Tahunan (Jan-Des 2024),18350,68,0.37
+33.24,Kabupaten Kendal,2024,Tahunan (Jan-Des 2024),32515,179,0.55
+33.25,Kabupaten Batang,2024,Tahunan (Jan-Des 2024),25372,188,0.74
+33.26,Kabupaten Pekalongan,2024,Tahunan (Jan-Des 2024),22849,113,0.49
+33.27,Kabupaten Pemalang,2024,Tahunan (Jan-Des 2024),24294,188,0.77
+33.28,Kabupaten Tegal,2024,Tahunan (Jan-Des 2024),32550,209,0.64
+33.29,Kabupaten Brebes,2024,Tahunan (Jan-Des 2024),36330,177,0.49
+33.71,Kota Magelang,2024,Tahunan (Jan-Des 2024),11156,75,0.67
+33.72,Kota Surakarta,2024,Tahunan (Jan-Des 2024),27440,482,1.76
+33.73,Kota Salatiga,2024,Tahunan (Jan-Des 2024),15503,106,0.68
+33.74,Kota Semarang,2024,Tahunan (Jan-Des 2024),54881,665,1.21
+33.75,Kota Pekalongan,2024,Tahunan (Jan-Des 2024),18551,126,0.68
+33.76,Kota Tegal,2024,Tahunan (Jan-Des 2024),16678,145,0.87
+33.01,Kabupaten Cilacap,2025,Tahunan (Jan-Des 2025),55152,254,0.46
+33.02,Kabupaten Banyumas,2025,Tahunan (Jan-Des 2025),48413,361,0.75
+33.03,Kabupaten Purbalingga,2025,Tahunan (Jan-Des 2025),29523,110,0.37
+33.04,Kabupaten Banjarnegara,2025,Tahunan (Jan-Des 2025),24287,106,0.44
+33.05,Kabupaten Kebumen,2025,Tahunan (Jan-Des 2025),32387,159,0.49
+33.06,Kabupaten Purworejo,2025,Tahunan (Jan-Des 2025),16130,73,0.45
+33.07,Kabupaten Wonosobo,2025,Tahunan (Jan-Des 2025),25059,92,0.37
+33.08,Kabupaten Magelang,2025,Tahunan (Jan-Des 2025),23600,92,0.39
+33.09,Kabupaten Boyolali,2025,Tahunan (Jan-Des 2025),26662,145,0.54
+33.10,Kabupaten Klaten,2025,Tahunan (Jan-Des 2025),19087,151,0.79
+33.11,Kabupaten Sukoharjo,2025,Tahunan (Jan-Des 2025),39488,154,0.39
+33.12,Kabupaten Wonogiri,2025,Tahunan (Jan-Des 2025),22804,97,0.43
+33.13,Kabupaten Karanganyar,2025,Tahunan (Jan-Des 2025),23945,128,0.53
+33.14,Kabupaten Sragen,2025,Tahunan (Jan-Des 2025),27201,214,0.79
+33.15,Kabupaten Grobogan,2025,Tahunan (Jan-Des 2025),39890,232,0.58
+33.16,Kabupaten Blora,2025,Tahunan (Jan-Des 2025),17246,237,1.37
+33.17,Kabupaten Rembang,2025,Tahunan (Jan-Des 2025),26464,161,0.61
+33.18,Kabupaten Pati,2025,Tahunan (Jan-Des 2025),47569,334,0.7
+33.19,Kabupaten Kudus,2025,Tahunan (Jan-Des 2025),19638,184,0.94
+33.20,Kabupaten Jepara,2025,Tahunan (Jan-Des 2025),24851,157,0.63
+33.21,Kabupaten Demak,2025,Tahunan (Jan-Des 2025),38695,133,0.34
+33.22,Kabupaten Semarang,2025,Tahunan (Jan-Des 2025),27484,151,0.55
+33.23,Kabupaten Temanggung,2025,Tahunan (Jan-Des 2025),20909,71,0.34
+33.24,Kabupaten Kendal,2025,Tahunan (Jan-Des 2025),31429,167,0.53
+33.25,Kabupaten Batang,2025,Tahunan (Jan-Des 2025),23482,207,0.88
+33.26,Kabupaten Pekalongan,2025,Tahunan (Jan-Des 2025),23405,133,0.57
+33.27,Kabupaten Pemalang,2025,Tahunan (Jan-Des 2025),31517,185,0.59
+33.28,Kabupaten Tegal,2025,Tahunan (Jan-Des 2025),36644,143,0.39
+33.29,Kabupaten Brebes,2025,Tahunan (Jan-Des 2025),37852,170,0.45
+33.71,Kota Magelang,2025,Tahunan (Jan-Des 2025),9233,79,0.86
+33.72,Kota Surakarta,2025,Tahunan (Jan-Des 2025),25721,412,1.6
+33.73,Kota Salatiga,2025,Tahunan (Jan-Des 2025),13467,86,0.64
+33.74,Kota Semarang,2025,Tahunan (Jan-Des 2025),54609,620,1.14
+33.75,Kota Pekalongan,2025,Tahunan (Jan-Des 2025),19237,112,0.58
+33.76,Kota Tegal,2025,Tahunan (Jan-Des 2025),17589,112,0.64
+33.01,Kabupaten Cilacap,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),31550,116,0.37
+33.02,Kabupaten Banyumas,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),20849,176,0.84
+33.03,Kabupaten Purbalingga,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),16070,42,0.26
+33.04,Kabupaten Banjarnegara,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),12781,32,0.25
+33.05,Kabupaten Kebumen,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),18148,88,0.48
+33.06,Kabupaten Purworejo,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),8501,31,0.36
+33.07,Kabupaten Wonosobo,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),12902,38,0.29
+33.08,Kabupaten Magelang,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),12457,31,0.25
+33.09,Kabupaten Boyolali,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),18583,84,0.45
+33.10,Kabupaten Klaten,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),10395,85,0.82
+33.11,Kabupaten Sukoharjo,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),24492,64,0.26
+33.12,Kabupaten Wonogiri,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),12147,54,0.44
+33.13,Kabupaten Karanganyar,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),11401,65,0.57
+33.14,Kabupaten Sragen,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),14442,126,0.87
+33.15,Kabupaten Grobogan,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),20473,97,0.47
+33.16,Kabupaten Blora,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),10811,93,0.86
+33.17,Kabupaten Rembang,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),13650,77,0.56
+33.18,Kabupaten Pati,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),26421,151,0.57
+33.19,Kabupaten Kudus,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),8816,98,1.11
+33.20,Kabupaten Jepara,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),14047,80,0.57
+33.21,Kabupaten Demak,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),22074,68,0.31
+33.22,Kabupaten Semarang,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),13636,64,0.47
+33.23,Kabupaten Temanggung,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),9312,34,0.37
+33.24,Kabupaten Kendal,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),13417,66,0.49
+33.25,Kabupaten Batang,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),11891,66,0.56
+33.26,Kabupaten Pekalongan,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),8632,61,0.71
+33.27,Kabupaten Pemalang,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),9235,76,0.82
+33.28,Kabupaten Tegal,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),18392,69,0.38
+33.29,Kabupaten Brebes,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),18902,97,0.51
+33.71,Kota Magelang,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),4689,24,0.51
+33.72,Kota Surakarta,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),13852,154,1.11
+33.73,Kota Salatiga,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),8407,47,0.56
+33.74,Kota Semarang,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),28958,333,1.15
+33.75,Kota Pekalongan,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),10687,51,0.48
+33.76,Kota Tegal,2026,Kumulatif s.d. Triwulan 2 (Jan-Jun 2026),9391,44,0.47

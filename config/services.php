@@ -1,5 +1,7 @@
 <?php
 
+$bmkgAdm4Codes = env('LEPTO_BMKG_ADM4_CODES', '33.74.01.1001,33.22.18.1001');
+
 return [
 
     /*
@@ -32,6 +34,18 @@ return [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
+        ],
+    ],
+
+    'leptospirosis' => [
+        'external_csv_url' => env('LEPTO_EXTERNAL_CSV_URL'),
+        'bmkg' => [
+            'url' => 'https://api.bmkg.go.id/publik/prakiraan-cuaca',
+            'adm4_codes' => array_values(array_filter(array_map('trim', explode(',', (string) $bmkgAdm4Codes)))),
+        ],
+        'cache_keys' => [
+            'last_synced_at' => 'leptospirosis.last_synced_at',
+            'weather_alert' => 'leptospirosis.weather_alert',
         ],
     ],
 

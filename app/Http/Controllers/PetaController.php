@@ -7,6 +7,8 @@ use App\Models\KasusLeptospirosis;
 use App\Models\TitikRawanBanjir;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -14,7 +16,15 @@ class PetaController extends Controller
 {
     public function index(): View
     {
-        return view('peta.index');
+        $lastSyncedAt = Cache::get(config('services.leptospirosis.cache_keys.last_synced_at'));
+        $weatherAlert = Cache::get(config('services.leptospirosis.cache_keys.weather_alert'));
+
+        return view('peta.index', [
+            'lastSyncedAt' => is_string($lastSyncedAt)
+                ? Carbon::parse($lastSyncedAt)->timezone(config('app.timezone'))->format('d/m/Y H:i')
+                : null,
+            'weatherAlert' => is_array($weatherAlert) ? $weatherAlert : null,
+        ]);
     }
 
     public function dataPeta(Request $request): JsonResponse

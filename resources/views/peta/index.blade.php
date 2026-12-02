@@ -443,6 +443,31 @@
             <p class="dashboard-eyebrow mb-2">Portal Pemantauan Publik · Periode 2024–2026</p>
             <h1 class="dashboard-title mb-2">WebGIS Surveilans Kasus Leptospirosis &amp; Faktor Risiko Lingkungan — Kota dan Kabupaten Semarang</h1>
             <p class="dashboard-subtitle mb-0">Peta interaktif, statistik ringkas, dan rekap data kasus per kecamatan.</p>
+            <div class="d-flex flex-wrap gap-2 mt-3" aria-live="polite">
+                @php
+                    $weatherLevel = $weatherAlert['level'] ?? null;
+                    $weatherBadgeClass = match ($weatherLevel) {
+                        'Tinggi' => 'text-bg-danger',
+                        'Sedang' => 'text-bg-warning',
+                        'Rendah' => 'text-bg-success',
+                        default => 'text-bg-secondary',
+                    };
+                @endphp
+                <span class="badge rounded-pill {{ $weatherBadgeClass }}">
+                    Kewaspadaan Cuaca BMKG: {{ $weatherLevel ?? 'Belum tersedia' }}
+                </span>
+                @if (is_array($weatherAlert) && filled($weatherAlert['summary'] ?? null))
+                    <span class="badge rounded-pill text-bg-light border text-dark">{{ $weatherAlert['summary'] }}</span>
+                @endif
+                @if (is_array($weatherAlert) && is_numeric($weatherAlert['max_rainfall_mm'] ?? null))
+                    <span class="badge rounded-pill text-bg-light border text-dark">
+                        Prakiraan curah hujan maksimum: {{ number_format((float) $weatherAlert['max_rainfall_mm'], 1, ',', '.') }} mm
+                    </span>
+                @endif
+                <span class="badge rounded-pill text-bg-light border text-dark">
+                    Pembaruan Data Otomatis Terakhir: {{ $lastSyncedAt ?? 'Belum tersedia' }}
+                </span>
+            </div>
         </header>
 
         <section class="map-card mb-4" aria-labelledby="map-heading" id="map-card">

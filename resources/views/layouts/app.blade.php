@@ -63,12 +63,6 @@
                                 <a class="nav-link" href="{{ route('fasilitas.index') }}" @if (request()->routeIs('fasilitas.index')) aria-current="page" @endif>Faskes Rujukan</a>
                             </li>
                         </ul>
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="btn-group btn-group-sm" role="group" aria-label="Pengaturan ukuran huruf">
-                                <button class="btn btn-outline-light" id="decrease-font" type="button" aria-label="Perkecil ukuran huruf">A−</button>
-                                <button class="btn btn-outline-light" id="increase-font" type="button" aria-label="Perbesar ukuran huruf">A+</button>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </nav>
@@ -98,25 +92,7 @@
             </div>
         </footer>
 
-        <div class="visually-hidden" id="accessibility-status" role="status" aria-live="polite"></div>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         @stack('scripts')
-        <script>
-            let fontSize = 16;
-            const accessibilityStatus = document.getElementById('accessibility-status');
-
-            document.getElementById('decrease-font').addEventListener('click', () => {
-                fontSize = Math.max(14, fontSize - 1);
-                document.documentElement.style.fontSize = `${fontSize}px`;
-                accessibilityStatus.textContent = `Ukuran huruf ${fontSize} piksel.`;
-            });
-
-            document.getElementById('increase-font').addEventListener('click', () => {
-                fontSize = Math.min(22, fontSize + 1);
-                document.documentElement.style.fontSize = `${fontSize}px`;
-                accessibilityStatus.textContent = `Ukuran huruf ${fontSize} piksel.`;
-            });
-
-        </script>
     </body>
 </html>

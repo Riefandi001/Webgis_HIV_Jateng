@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\FaskesRujukan;
 use App\Models\KasusLeptospirosis;
 use App\Models\TitikRawanBanjir;
+use Database\Seeders\LegacyWebGisSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,9 +13,9 @@ class WebGisDataSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_database_seeder_loads_all_districts_for_each_surveillance_year(): void
+    public function test_legacy_seeder_loads_all_districts_for_each_surveillance_year(): void
     {
-        $this->seed();
+        $this->seed(LegacyWebGisSeeder::class);
 
         $expectedNames = [
             'Ambarawa',
@@ -122,9 +123,9 @@ class WebGisDataSeederTest extends TestCase
         );
     }
 
-    public function test_database_seeder_loads_at_least_fifteen_referral_facilities_and_twelve_flood_points(): void
+    public function test_legacy_seeder_loads_referral_facilities_and_flood_points(): void
     {
-        $this->seed();
+        $this->seed(LegacyWebGisSeeder::class);
 
         $this->assertSame(19, FaskesRujukan::count());
         $this->assertSame(12, TitikRawanBanjir::count());
@@ -146,10 +147,10 @@ class WebGisDataSeederTest extends TestCase
         ]);
     }
 
-    public function test_database_seeder_is_repeatable_without_duplicate_records(): void
+    public function test_legacy_seeder_is_repeatable_without_duplicate_records(): void
     {
-        $this->seed();
-        $this->seed();
+        $this->seed(LegacyWebGisSeeder::class);
+        $this->seed(LegacyWebGisSeeder::class);
 
         $this->assertSame(105, KasusLeptospirosis::count());
         $this->assertSame(19, FaskesRujukan::count());
