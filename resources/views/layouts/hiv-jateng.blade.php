@@ -82,9 +82,28 @@
 
             .legend-swatch {
                 display: inline-block;
-                height: 0.8rem;
-                margin-right: 0.35rem;
-                width: 0.8rem;
+                border: 1px solid rgb(30 41 59 / 35%);
+                border-radius: 0.15rem;
+                height: 0.85rem;
+                margin-right: 0.4rem;
+                vertical-align: -0.08rem;
+                width: 0.85rem;
+            }
+
+            .analysis-chart {
+                min-height: 300px;
+                position: relative;
+            }
+
+            .region-card {
+                border: 1px solid #e0e9e6;
+                border-radius: 0.85rem;
+                transition: box-shadow 0.15s ease, transform 0.15s ease;
+            }
+
+            .region-card:hover {
+                box-shadow: 0 0.5rem 1.3rem rgb(20 62 55 / 10%);
+                transform: translateY(-2px);
             }
 
             .hiv-footer {
@@ -107,12 +126,28 @@
         @stack('styles')
     </head>
     <body>
-        <nav class="navbar navbar-dark hiv-navbar">
+        <nav class="navbar navbar-expand-lg navbar-dark hiv-navbar">
             <div class="container">
                 <a class="navbar-brand fw-semibold" href="{{ route('hiv-jateng.index') }}">WebGIS HIV Jawa Tengah</a>
-                <div class="d-flex align-items-center gap-3">
-                    <span class="navbar-text text-white-50 d-none d-sm-inline">Portal surveilans publik · 2024–2026</span>
-                    <a class="btn btn-outline-light btn-sm" href="{{ route('login') }}">Login Admin</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#public-navigation" aria-controls="public-navigation" aria-expanded="false" aria-label="Buka navigasi">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="public-navigation">
+                    <ul class="navbar-nav ms-lg-3 me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('hiv-jateng.index')) active @endif" @if (request()->routeIs('hiv-jateng.index')) aria-current="page" @endif href="{{ route('hiv-jateng.index') }}">Peta Surveilans</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('analisis.*')) active @endif" @if (request()->routeIs('analisis.*')) aria-current="page" @endif href="{{ route('analisis.index') }}">Analisis & Perbandingan</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('wilayah.*')) active @endif" @if (request()->routeIs('wilayah.*')) aria-current="page" @endif href="{{ route('wilayah.index') }}">Profil 35 Wilayah</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('informasi.*')) active @endif" @if (request()->routeIs('informasi.*')) aria-current="page" @endif href="{{ route('informasi.index') }}">Informasi Surveilans</a>
+                        </li>
+                    </ul>
+                    <a class="btn btn-outline-light btn-sm mt-2 mt-lg-0" href="{{ route('login') }}">Login Admin</a>
                 </div>
             </div>
         </nav>
@@ -130,6 +165,7 @@
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
         @stack('scripts')
     </body>
 </html>

@@ -12,6 +12,10 @@ Route::get('/', [HivJatengController::class, 'index'])->name('hiv-jateng.index')
 Route::get('/legacy', [PetaController::class, 'index'])->name('peta.index');
 Route::get('/api/data-peta', [PetaController::class, 'dataPeta'])->name('api.data-peta');
 Route::get('/api/hiv-jateng', [HivJatengController::class, 'api'])->name('api.hiv-jateng');
+Route::get('/analisis', [HivJatengController::class, 'analysis'])->name('analisis.index');
+Route::get('/analisis/unduh.csv', [HivJatengController::class, 'downloadComparisonCsv'])->name('analisis.export');
+Route::get('/wilayah', [HivJatengController::class, 'regions'])->name('wilayah.index');
+Route::view('/informasi', 'hiv-jateng.informasi')->name('informasi.index');
 Route::get('/unduh/hiv-jateng.csv', [HivJatengController::class, 'downloadCsv'])->name('hiv-jateng.export.csv');
 Route::get('/unduh/hiv-jateng.xls', [HivJatengController::class, 'downloadExcel'])->name('hiv-jateng.export.excel');
 Route::get('/geojson/jateng_35_kabkota.geojson', fn () => response()->file(

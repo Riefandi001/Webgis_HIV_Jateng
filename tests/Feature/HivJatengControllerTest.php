@@ -32,13 +32,30 @@ class HivJatengControllerTest extends TestCase
             ->assertSee('Unduh Data CSV')
             ->assertSee('Unduh Data Excel (.xls)')
             ->assertSee('Dinas Kesehatan Provinsi Jawa Tengah')
+            ->assertSee('Peta Surveilans')
+            ->assertSee('Analisis & Perbandingan', false)
+            ->assertSee('Profil 35 Wilayah')
+            ->assertSee('Informasi Surveilans')
+            ->assertSee('Perbandingan Data Antar Tahun (2024–2026)')
+            ->assertSee('annual-comparison-chart', false)
+            ->assertSee('top-regions-chart', false)
             ->assertSee('data-geojson-url="/geojson/jateng_35_kabkota.geojson"', false)
             ->assertSee('data-api-url="/api/hiv-jateng?tahun=2026"', false)
             ->assertSee('const mapBounds = L.latLngBounds([[-8.35, 108.50], [-6.35, 111.75]])', false)
             ->assertSee('maxBounds: mapBounds', false)
             ->assertSee('maxBoundsViscosity: 1.0', false)
             ->assertSee('minZoom: 8', false)
-            ->assertSee("L.control.zoom({ position: 'topright' })", false);
+            ->assertSee("L.control.zoom({ position: 'topright' })", false)
+            ->assertSee('#fef08a', false)
+            ->assertSee('#fdba74', false)
+            ->assertSee('#f97316', false)
+            ->assertSee('#dc2626', false)
+            ->assertSee('#7f1d1d', false)
+            ->assertSee('#cbd5e1', false)
+            ->assertSee("color: '#1e293b'", false)
+            ->assertSee('weight: 1.5', false)
+            ->assertSee('weight: 3', false)
+            ->assertSee('Lihat Tren Wilayah');
     }
 
     public function test_api_filters_years_and_aggregates_all_years_by_region(): void
@@ -84,6 +101,20 @@ class HivJatengControllerTest extends TestCase
         $this->getJson('/api/hiv-jateng?tahun=2023')
             ->assertUnprocessable()
             ->assertInvalid(['tahun']);
+    }
+
+    public function test_api_keeps_similar_city_and_county_names_distinct_by_region_code(): void
+    {
+        $this->createRecord('33.22', 'Kota Semarang', 2026, 800, 8, '1.00');
+        $this->createRecord('33.74', 'Kabupaten Semarang', 2026, 1200, 24, '2.00');
+
+        $regions = collect($this->getJson('/api/hiv-jateng?tahun=2026')
+            ->assertOk()
+            ->json('data'))
+            ->keyBy('kode_wilayah');
+
+        $this->assertSame('Kabupaten Semarang', $regions->get('33.22')['kab_kota']);
+        $this->assertSame('Kota Semarang', $regions->get('33.74')['kab_kota']);
     }
 
     public function test_csv_download_contains_only_the_selected_year(): void

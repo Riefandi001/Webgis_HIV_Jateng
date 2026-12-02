@@ -98,6 +98,52 @@
             </div>
         </section>
 
+        <section class="hiv-card card mb-4" aria-labelledby="comparison-heading">
+            <div class="card-body p-3 p-lg-4">
+                <div class="mb-4">
+                    <h2 class="h4 mb-1" id="comparison-heading">Perbandingan Data Antar Tahun (2024–2026)</h2>
+                    <p class="text-secondary mb-0">Ringkasan total provinsi dan 10 wilayah dengan ODHIV baru tertinggi pada filter tahun terpilih.</p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-12">
+                        <h3 class="h6">Total Provinsi per Tahun</h3>
+                        <div class="analysis-chart">
+                            <canvas id="annual-comparison-chart" role="img" aria-label="Diagram batang total ODHIV baru dan jumlah tes HIV tahun 2024 sampai 2026"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <h3 class="h6">Top 10 ODHIV Baru · {{ $selectedYear === 'semua' ? 'Semua Tahun' : $selectedYear }}</h3>
+                        <div class="analysis-chart">
+                            <canvas id="top-regions-chart" role="img" aria-label="Diagram batang 10 Kabupaten/Kota dengan ODHIV baru tertinggi"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive mt-4">
+                    <table class="table table-sm table-bordered align-middle mb-0">
+                        <caption class="caption-top fw-semibold">Ringkasan Perbandingan Tahunan Jawa Tengah</caption>
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Tahun</th>
+                                <th scope="col" class="text-end">Total ODHIV Baru</th>
+                                <th scope="col" class="text-end">Total Di Tes HIV</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($annualTotals as $year => $totals)
+                                <tr>
+                                    <th scope="row">{{ $year }}</th>
+                                    <td class="text-end">{{ number_format($totals['total_odhiv_baru'], 0, ',', '.') }}</td>
+                                    <td class="text-end">{{ number_format($totals['total_tes_hiv'], 0, ',', '.') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
         <section class="hiv-card card" aria-labelledby="table-heading">
             <div class="card-body p-3 p-lg-4">
                 <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-3">
@@ -186,36 +232,32 @@
 
             const status = document.getElementById('map-status');
             const mapElement = document.getElementById('hiv-map');
-            const normalizeCode = (value) => String(value ?? '').replace(/\D/g, '');
+            const normalizeCode = (value) => {
+                const digits = String(value ?? '').trim().replace(/\D/g, '');
+
+                if (!digits.startsWith('33') || digits.length < 3 || digits.length > 4) {
+                    return '';
+                }
+
+                return `33.${digits.slice(2).padStart(2, '0')}`;
+            };
             const normalizeName = (value) => String(value ?? '')
                 .toLocaleLowerCase('id-ID')
-                .replace(/^(kabupaten|kab\.?|kota)\s+/i, '')
                 .replace(/[^a-z0-9]/g, '');
             const escapeHtml = (value) => {
                 const element = document.createElement('span');
                 element.textContent = String(value ?? '');
                 return element.innerHTML;
             };
-            const colors = ['#edf5f2', '#c4e3d8', '#80c6ad', '#38a17c', '#12655a'];
+            const colors = ['#fef08a', '#fdba74', '#f97316', '#dc2626', '#7f1d1d'];
+            const noDataColor = '#cbd5e1';
+            const formatCount = (value) => Number(value).toLocaleString('id-ID', { maximumFractionDigits: 2 });
             let choroplethLayer;
-
-            const getColor = (value, maximum) => {
-                if (!value) {
-                    return colors[0];
-                }
-
-                const ratio = value / maximum;
-
-                if (ratio <= 0.2) return colors[1];
-                if (ratio <= 0.4) return colors[2];
-                if (ratio <= 0.7) return colors[3];
-
-                return colors[4];
-            };
 
             const getFeatureCode = (properties) => properties.kode_wilayah
                 ?? properties.kode_kk
                 ?? properties.KODE_WILAYAH
+                ?? properties.KODE_KK
                 ?? properties.fid;
             const getFeatureName = (properties) => properties.kab_kota
                 ?? properties.nama
@@ -223,6 +265,28 @@
                 ?? properties.label
                 ?? properties.NAMOBJ
                 ?? '';
+            const getValue = (record) => {
+                if (!record || record.odhiv_baru === null || record.odhiv_baru === undefined || record.odhiv_baru === '') {
+                    return null;
+                }
+
+                const value = Number(record.odhiv_baru);
+
+                return Number.isFinite(value) ? value : null;
+            };
+            const legendRange = (classIndex, minimum, maximum, interval) => {
+                if (minimum === maximum) {
+                    return classIndex === 2 ? `${formatCount(minimum)} (nilai sama)` : '—';
+                }
+
+                const lower = minimum + interval * classIndex;
+                const upper = minimum + interval * (classIndex + 1);
+
+                if (classIndex === 0) return `${formatCount(minimum)}–<${formatCount(upper)}`;
+                if (classIndex === 4) return `≥${formatCount(lower)}–${formatCount(maximum)}`;
+
+                return `${formatCount(lower)}–<${formatCount(upper)}`;
+            };
 
             Promise.all([
                 fetch(mapElement.dataset.geojsonUrl).then((response) => {
@@ -242,39 +306,60 @@
                     const name = normalizeName(record.kab_kota);
 
                     if (code) byCode.set(code, record);
-                    if (name && !byName.has(name)) byName.set(name, record);
+                    if (name) byName.set(name, record);
                 });
 
                 const matchedFeatures = geoJson.features.map((feature) => {
                     const properties = feature.properties ?? {};
-                    const record = byCode.get(normalizeCode(getFeatureCode(properties)))
-                        ?? byName.get(normalizeName(getFeatureName(properties)))
-                        ?? null;
+                    const codeRecord = byCode.get(normalizeCode(getFeatureCode(properties))) ?? null;
+                    const nameRecord = byName.get(normalizeName(getFeatureName(properties))) ?? null;
+                    const conflictingIdentity = codeRecord && nameRecord
+                        && normalizeCode(codeRecord.kode_wilayah) !== normalizeCode(nameRecord.kode_wilayah);
+                    const record = conflictingIdentity ? null : (codeRecord ?? nameRecord);
 
                     return { ...feature, properties: { ...properties, hivRecord: record } };
                 });
-                const maximum = Math.max(1, ...matchedFeatures.map((feature) => feature.properties.hivRecord?.odhiv_baru ?? 0));
-                const hasData = matchedFeatures.some((feature) => feature.properties.hivRecord);
+                const values = matchedFeatures
+                    .map((feature) => getValue(feature.properties.hivRecord))
+                    .filter((value) => value !== null);
+                const hasData = values.length > 0;
+                const minimum = hasData ? Math.min(...values) : null;
+                const maximum = hasData ? Math.max(...values) : null;
+                const interval = hasData ? (maximum - minimum) / 5 : 0;
+                const getClassIndex = (value) => {
+                    if (value === null || !hasData) return null;
+                    if (minimum === maximum) return 2;
+
+                    return Math.min(4, Math.floor((value - minimum) / interval));
+                };
                 const geoJsonWithData = { ...geoJson, features: matchedFeatures };
 
                 choroplethLayer = L.geoJSON(geoJsonWithData, {
                     style: (feature) => {
-                        const record = feature.properties.hivRecord;
+                        const value = getValue(feature.properties.hivRecord);
+                        const classIndex = getClassIndex(value);
+
                         return {
-                            color: '#ffffff',
-                            weight: 1,
-                            fillColor: getColor(record?.odhiv_baru ?? 0, maximum),
+                            color: '#1e293b',
+                            weight: 1.5,
+                            fillColor: classIndex === null ? noDataColor : colors[classIndex],
                             fillOpacity: 0.82
                         };
                     },
                     onEachFeature: (feature, layer) => {
                         const record = feature.properties.hivRecord;
                         const region = record?.kab_kota ?? getFeatureName(feature.properties);
+                        const regionCode = normalizeCode(record?.kode_wilayah ?? getFeatureCode(feature.properties));
                         const detail = record
-                            ? `<strong>${escapeHtml(region)}</strong><br>ODHIV baru: ${Number(record.odhiv_baru).toLocaleString('id-ID')}<br>Jumlah tes HIV: ${Number(record.jumlah_tes_hiv).toLocaleString('id-ID')}<br>Positivity rate: ${escapeHtml(record.positivity_rate)}%`
+                            ? `<strong>${escapeHtml(region)}</strong><br>ODHIV baru: ${formatCount(record.odhiv_baru)}<br>Jumlah tes HIV: ${formatCount(record.jumlah_tes_hiv)}<br>Positivity rate: ${escapeHtml(record.positivity_rate)}%`
                             : `<strong>${escapeHtml(region)}</strong><br>Data belum tersedia`;
+                        const trendLink = regionCode
+                            ? `<br><a class="btn btn-sm btn-outline-primary mt-2" href="/wilayah?kode=${encodeURIComponent(regionCode)}">Lihat Tren Wilayah</a>`
+                            : '';
 
-                        layer.bindPopup(detail);
+                        layer.bindPopup(`${detail}${trendLink}`);
+                        layer.on('mouseover', () => layer.setStyle({ weight: 3 }));
+                        layer.on('mouseout', () => choroplethLayer.resetStyle(layer));
                     }
                 }).addTo(map);
 
@@ -285,16 +370,12 @@
                 const legend = L.control({ position: 'bottomright' });
                 legend.onAdd = () => {
                     const element = L.DomUtil.create('div', 'map-legend');
-                    element.innerHTML = hasData
-                        ? `
-                            <strong>ODHIV baru</strong> (maks. ${maximum})<br>
-                            <span><i class="legend-swatch" style="background:${colors[0]}"></i>0</span><br>
-                            <span><i class="legend-swatch" style="background:${colors[1]}"></i>&gt;0–20% maks.</span><br>
-                            <span><i class="legend-swatch" style="background:${colors[2]}"></i>&gt;20–40% maks.</span><br>
-                            <span><i class="legend-swatch" style="background:${colors[3]}"></i>&gt;40–70% maks.</span><br>
-                            <span><i class="legend-swatch" style="background:${colors[4]}"></i>&gt;70% maks.</span>
-                        `
-                        : '<strong>ODHIV baru</strong><br>Data belum tersedia';
+                    const classLegend = hasData
+                        ? colors.map((color, index) => `<span><i class="legend-swatch" style="background:${color}"></i>Kelas ${index + 1}: ${legendRange(index, minimum, maximum, interval)}</span>`).join('<br>')
+                        : '';
+                    const noDataLegend = `<br><span><i class="legend-swatch" style="background:${noDataColor}"></i>Data null</span>`;
+
+                    element.innerHTML = `<strong>ODHIV baru</strong>${hasData ? `<br>Rentang ${formatCount(minimum)}–${formatCount(maximum)}` : '<br>Data belum tersedia'}<br>${classLegend}${noDataLegend}`;
 
                     return element;
                 };
@@ -333,6 +414,57 @@
 
                 document.getElementById('district-count').textContent = `Menampilkan ${visibleCount} dari ${rows.length} wilayah`;
                 document.getElementById('search-empty-row').hidden = rows.length === 0 || visibleCount > 0;
+            });
+
+            const yearlyTotals = {{ Illuminate\Support\Js::from($annualTotals) }};
+            const topRegions = {{ Illuminate\Support\Js::from($topRegions) }};
+            const years = ['2024', '2025', '2026'];
+
+            new Chart(document.getElementById('annual-comparison-chart'), {
+                type: 'bar',
+                data: {
+                    labels: years,
+                    datasets: [
+                        {
+                            label: 'Total ODHIV Baru',
+                            data: years.map((year) => yearlyTotals[year].total_odhiv_baru),
+                            backgroundColor: '#dc2626',
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Total Di Tes HIV',
+                            data: years.map((year) => yearlyTotals[year].total_tes_hiv),
+                            backgroundColor: '#2563eb',
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'ODHIV baru' } },
+                        y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Jumlah tes HIV' } }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById('top-regions-chart'), {
+                type: 'bar',
+                data: {
+                    labels: topRegions.map((region) => region.kab_kota),
+                    datasets: [{
+                        label: 'ODHIV Baru',
+                        data: topRegions.map((region) => region.odhiv_baru),
+                        backgroundColor: '#f97316'
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { x: { beginAtZero: true } }
+                }
             });
         })();
     </script>
