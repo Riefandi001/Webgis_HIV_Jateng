@@ -16,10 +16,54 @@ class WebGisDataSeederTest extends TestCase
     {
         $this->seed();
 
+        $expectedNames = [
+            'Ambarawa',
+            'Bancak',
+            'Bandungan',
+            'Banyubiru',
+            'Banyumanik',
+            'Bawen',
+            'Bergas',
+            'Bringin',
+            'Candisari',
+            'Gajahmungkur',
+            'Gayamsari',
+            'Genuk',
+            'Getasan',
+            'Gunungpati',
+            'Jambu',
+            'Kaliwungu',
+            'Mijen',
+            'Ngaliyan',
+            'Pabelan',
+            'Pedurungan',
+            'Pringapus',
+            'Semarang Barat',
+            'Semarang Selatan',
+            'Semarang Tengah',
+            'Semarang Timur',
+            'Semarang Utara',
+            'Sumowono',
+            'Suruh',
+            'Susukan',
+            'Tembalang',
+            'Tengaran',
+            'Tugu',
+            'Tuntang',
+            'Ungaran Barat',
+            'Ungaran Timur',
+        ];
         $this->assertSame(105, KasusLeptospirosis::count());
-        $this->assertSame(35, KasusLeptospirosis::where('tahun', 2024)->count());
-        $this->assertSame(35, KasusLeptospirosis::where('tahun', 2025)->count());
-        $this->assertSame(35, KasusLeptospirosis::where('tahun', 2026)->count());
+        foreach ([2024, 2025, 2026] as $year) {
+            $actualNames = KasusLeptospirosis::query()
+                ->where('tahun', $year)
+                ->orderBy('nama_kecamatan')
+                ->pluck('nama_kecamatan')
+                ->all();
+
+            $this->assertSame($expectedNames, $actualNames);
+        }
+
         $this->assertDatabaseHas('kasus_leptospirosis', [
             'kode_kec' => '33.74.05',
             'nama_kecamatan' => 'Genuk',
@@ -64,6 +108,18 @@ class WebGisDataSeederTest extends TestCase
             'tahun' => 2024,
             'status_risiko_banjir' => 'Tinggi',
         ]);
+        $this->assertSame(
+            ['Rendah', 'Sedang', 'Tinggi'],
+            KasusLeptospirosis::query()
+                ->distinct()
+                ->orderBy('status_risiko_banjir')
+                ->pluck('status_risiko_banjir')
+                ->all(),
+        );
+        $this->assertGreaterThan(
+            1,
+            KasusLeptospirosis::query()->distinct()->count('kepadatan_penduduk'),
+        );
     }
 
     public function test_database_seeder_loads_at_least_fifteen_referral_facilities_and_twelve_flood_points(): void

@@ -1,90 +1,19 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-bs-theme="light">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>@yield('title', 'WebGIS Surveilans Leptospirosis - Semarang Raya')</title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
         <style>
-            :root {
-                color-scheme: light;
-            }
-
             body {
                 min-width: 320px;
+                background: var(--bs-body-bg);
+                color: var(--bs-body-color);
             }
 
             .app-header {
                 background: linear-gradient(120deg, #123b62, #087e8b);
-            }
-
-            .high-contrast {
-                background: #000 !important;
-                color: #fff !important;
-                color-scheme: dark;
-            }
-
-            .high-contrast .app-header,
-            .high-contrast .navbar {
-                background: #000 !important;
-                border-bottom: 3px solid #ff0;
-            }
-
-            .high-contrast .card,
-            .high-contrast .table,
-            .high-contrast .table > :not(caption) > * > * {
-                background-color: #000;
-                color: #fff;
-                border-color: #fff;
-            }
-
-            .high-contrast .text-secondary,
-            .high-contrast .form-text {
-                color: #fff !important;
-            }
-
-            .high-contrast .form-control,
-            .high-contrast .form-select,
-            .high-contrast .btn-outline-primary,
-            .high-contrast .btn-outline-secondary,
-            .high-contrast .btn-outline-light {
-                background-color: #000;
-                color: #ff0;
-                border-color: #ff0;
-            }
-
-            .high-contrast .btn-light,
-            .high-contrast .btn-warning {
-                background-color: #ff0;
-                color: #000;
-                border-color: #ff0;
-            }
-
-            .high-contrast a:not(.btn) {
-                color: #ff0;
-            }
-
-            .high-contrast .leaflet-popup-content-wrapper,
-            .high-contrast .leaflet-popup-tip {
-                background: #000;
-                color: #fff;
-            }
-
-            .high-contrast .choropleth-map-legend {
-                background: #000;
-                color: #fff;
-                border-color: #ff0;
-            }
-
-            .high-contrast .leaflet-tile {
-                filter: grayscale(1) contrast(1.35);
-            }
-
-            .high-contrast .leaflet-control-attribution,
-            .high-contrast .leaflet-control-zoom a {
-                background: #000;
-                color: #ff0;
-                border-color: #ff0;
             }
 
             .public-footer {
@@ -135,10 +64,9 @@
                             </li>
                         </ul>
                         <div class="d-flex align-items-center gap-2">
-                            <div class="btn-group btn-group-sm" role="group" aria-label="Pengaturan aksesibilitas">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Pengaturan ukuran huruf">
                                 <button class="btn btn-outline-light" id="decrease-font" type="button" aria-label="Perkecil ukuran huruf">A−</button>
                                 <button class="btn btn-outline-light" id="increase-font" type="button" aria-label="Perbesar ukuran huruf">A+</button>
-                                <button class="btn btn-warning" id="contrast-toggle" type="button" aria-pressed="false">Kontras tinggi</button>
                             </div>
                         </div>
                     </div>
@@ -176,7 +104,6 @@
         <script>
             let fontSize = 16;
             const accessibilityStatus = document.getElementById('accessibility-status');
-            const contrastToggle = document.getElementById('contrast-toggle');
 
             document.getElementById('decrease-font').addEventListener('click', () => {
                 fontSize = Math.max(14, fontSize - 1);
@@ -190,13 +117,6 @@
                 accessibilityStatus.textContent = `Ukuran huruf ${fontSize} piksel.`;
             });
 
-            contrastToggle.addEventListener('click', () => {
-                const isEnabled = document.body.classList.toggle('high-contrast');
-
-                contrastToggle.setAttribute('aria-pressed', String(isEnabled));
-                contrastToggle.textContent = isEnabled ? 'Matikan kontras tinggi' : 'Kontras tinggi';
-                accessibilityStatus.textContent = isEnabled ? 'Mode kontras tinggi aktif.' : 'Mode kontras tinggi nonaktif.';
-            });
         </script>
     </body>
 </html>

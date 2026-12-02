@@ -25,7 +25,7 @@ class PetaController extends Controller
 
         $tahun = (int) ($validated['tahun'] ?? 2026);
         $kasusPerKecamatan = KasusLeptospirosis::query()
-            ->where('tahun', $tahun)
+            ->where('tahun', (string) $tahun)
             ->orderBy('kode_kec')
             ->get([
                 'kode_kec',

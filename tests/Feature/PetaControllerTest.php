@@ -23,17 +23,33 @@ class PetaControllerTest extends TestCase
             ->assertSee('Poligon Kasus')
             ->assertSee('Zona Buffer Banjir/Rob')
             ->assertSee('Rekapitulasi per Kecamatan')
-            ->assertSee('Total Keseluruhan')
+            ->assertSee('Total Akhir')
             ->assertSee('Faskes Terdekat')
             ->assertSee('/api/data-peta?tahun=')
             ->assertSee('semarang_35_kecamatan.geojson')
             ->assertSee('L.latLngBounds([[-7.55, 110.20], [-6.90, 110.70]])', false)
             ->assertSee('maxBoundsViscosity: 1.0', false)
             ->assertSee('minZoom: 10', false)
-            ->assertSee('feature.properties.kecamatan', false)
+            ->assertSee('properties.kecamatan', false)
+            ->assertSee('properties.WADMKC', false)
+            ->assertSee('properties.NAMOBJ', false)
+            ->assertSee('properties.NAME_3', false)
+            ->assertSee('properties.nama', false)
+            ->assertSee('properties.KECAMATAN', false)
             ->assertSee('function normalizeDistrictName', false)
+            ->assertSee('.toLowerCase()', false)
             ->assertSee("L.control.zoom({ position: 'topright' })", false)
             ->assertSee('setupMapSizeControl', false)
+            ->assertSee('setupCollapsiblePanels', false)
+            ->assertSee('Perkecil tinggi peta')
+            ->assertSee('Perbesar tinggi peta')
+            ->assertSee('<html lang="id" data-bs-theme="light">', false)
+            ->assertSee('tile.openstreetmap.org', false)
+            ->assertDontSee('webgis-theme', false)
+            ->assertDontSee('localStorage', false)
+            ->assertDontSee('theme-selector', false)
+            ->assertDontSee('dark_all', false)
+            ->assertDontSee('Kontras tinggi')
             ->assertSee('Dinas Kesehatan dan BPBD Kota/Kabupaten Semarang')
             ->assertDontSee('Login Admin')
             ->assertDontSee('Dashboard Admin');
@@ -43,28 +59,57 @@ class PetaControllerTest extends TestCase
     {
         $this->seed();
 
-        $response = $this->getJson('/api/data-peta?tahun=2026');
-
-        $response->assertOk()
-            ->assertJsonCount(35, 'kasus_per_kecamatan');
-
         $geoJson = json_decode(
             file_get_contents(public_path('geojson/semarang_35_kecamatan.geojson')),
             true,
             flags: JSON_THROW_ON_ERROR,
         );
         $expectedNames = collect($geoJson['features'])
-            ->map(fn (array $feature): string => strtolower(trim($feature['properties']['kecamatan'])))
-            ->sort()
-            ->values()
-            ->all();
-        $actualNames = collect($response->json('kasus_per_kecamatan'))
-            ->map(fn (array $district): string => strtolower(trim($district['nama_kecamatan'])))
+            ->map(fn (array $feature): string => strtolower(trim(
+                $feature['properties']['kecamatan']
+                    ?? $feature['properties']['NAMOBJ']
+                    ?? $feature['properties']['WADMKC']
+                    ?? $feature['properties']['NAME_3']
+                    ?? $feature['properties']['nama']
+                    ?? '',
+            )))
             ->sort()
             ->values()
             ->all();
 
-        $this->assertSame($expectedNames, $actualNames);
+        foreach ([2024, 2025, 2026] as $year) {
+            $response = $this->getJson("/api/data-peta?tahun={$year}");
+
+            $response->assertOk()
+                ->assertJsonCount(35, 'kasus_per_kecamatan');
+
+            $districts = $response->json('kasus_per_kecamatan');
+            $actualNames = collect($districts)
+                ->map(fn (array $district): string => strtolower(trim($district['nama_kecamatan'])))
+                ->sort()
+                ->values()
+                ->all();
+
+            $this->assertSame($expectedNames, $actualNames);
+
+            $totalCases = array_sum(array_column($districts, 'jumlah_kasus'));
+            $totalDeaths = array_sum(array_column($districts, 'jumlah_meninggal'));
+            $highRiskCount = count(array_filter(
+                $districts,
+                fn (array $district): bool => $district['status_risiko_banjir'] === 'Tinggi',
+            ));
+
+            $this->assertSame($totalCases, $response->json('rekapitulasi.total_kasus'));
+            $this->assertSame($totalDeaths, $response->json('rekapitulasi.total_meninggal'));
+            $this->assertSame(
+                $totalCases === 0 ? 0 : round(($totalDeaths / $totalCases) * 100, 2),
+                $response->json('rekapitulasi.cfr_persen'),
+            );
+            $this->assertSame(
+                $highRiskCount,
+                $response->json('rekapitulasi.total_kecamatan_risiko_tinggi'),
+            );
+        }
     }
 
     public function test_api_returns_cases_facilities_flood_points_and_year_summary(): void

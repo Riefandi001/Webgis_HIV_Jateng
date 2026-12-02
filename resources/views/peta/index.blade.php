@@ -12,8 +12,8 @@
         }
 
         body {
-            background: #f2f6f8 !important;
-            color: var(--surveillance-navy);
+            background: var(--bs-body-bg) !important;
+            color: var(--bs-body-color);
         }
 
         .app-header {
@@ -49,9 +49,9 @@
 
         .indicator-card,
         .map-card {
-            border: 1px solid #e0e8ed;
+            border: 1px solid var(--bs-border-color);
             border-radius: 0.9rem;
-            background: #fff;
+            background: var(--bs-body-bg);
             box-shadow: 0 6px 20px rgb(20 40 59 / 6%);
         }
 
@@ -61,7 +61,7 @@
         }
 
         .indicator-label {
-            color: #53677a;
+            color: var(--bs-secondary-color);
             font-size: 0.8rem;
             font-weight: 650;
         }
@@ -108,8 +108,8 @@
 
         #map {
             z-index: 1;
-            height: min(76vh, 820px);
-            min-height: 680px;
+            height: var(--map-canvas-height, min(76vh, 820px));
+            min-height: 420px;
             border: 1px solid #d6e0e7;
             border-radius: 0.7rem 0.7rem 0 0;
             background: #e8eff3;
@@ -119,9 +119,9 @@
             position: absolute;
             z-index: 900;
             width: min(275px, calc(100% - 1.5rem));
-            border: 1px solid #dbe5ea;
+            border: 1px solid var(--bs-border-color);
             border-radius: 0.8rem;
-            background: rgb(255 255 255 / 96%);
+            background: var(--bs-body-bg);
             box-shadow: 0 8px 26px rgb(20 40 59 / 18%);
             backdrop-filter: blur(8px);
         }
@@ -150,10 +150,10 @@
             height: 1.8rem;
             align-items: center;
             justify-content: center;
-            border: 1px solid #d4dfe5;
+            border: 1px solid var(--bs-border-color);
             border-radius: 0.45rem;
-            background: #fff;
-            color: #14283b;
+            background: var(--bs-tertiary-bg);
+            color: var(--bs-body-color);
             font-weight: 800;
         }
 
@@ -210,9 +210,9 @@
             right: 0.75rem;
             bottom: 0.75rem;
             width: min(200px, calc(100% - 1.5rem));
-            border: 1px solid #dbe5ea;
+            border: 1px solid var(--bs-border-color);
             border-radius: 0.75rem;
-            background: rgb(255 255 255 / 96%);
+            background: var(--bs-body-bg);
             box-shadow: 0 6px 20px rgb(20 40 59 / 15%);
             padding: 0.55rem 0.7rem;
         }
@@ -304,8 +304,8 @@
             position: sticky;
             z-index: 2;
             top: 0;
-            background: #f3f7f9;
-            color: #33495d;
+            background: var(--bs-tertiary-bg);
+            color: var(--bs-body-color);
             font-size: 0.78rem;
             white-space: nowrap;
         }
@@ -317,7 +317,7 @@
         }
 
         .table-recap tfoot td {
-            background: #edf4f5;
+            background: var(--bs-secondary-bg);
             font-weight: 750;
         }
 
@@ -369,14 +369,20 @@
         }
 
         .map-size-button {
+            display: block;
+            width: 2.25rem;
             min-width: 2.25rem;
             min-height: 2.25rem;
             border: 0;
-            background: #fff;
-            color: #14283b;
+            background: var(--bs-body-bg);
+            color: var(--bs-body-color);
             font-size: 1.1rem;
             font-weight: 800;
             line-height: 1;
+        }
+
+        .map-size-button + .map-size-button {
+            border-top: 1px solid var(--bs-border-color);
         }
 
         .leaflet-popup-content-wrapper {
@@ -393,8 +399,8 @@
             }
 
             #map {
-                height: 74vh;
-                min-height: 680px;
+                height: var(--map-canvas-height, 74vh);
+                min-height: 420px;
             }
 
             .map-panel--layers {
@@ -647,22 +653,35 @@
             let activeRequest;
             let mapSizeButton;
 
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-                maxZoom: 19,
-            }).addTo(map);
+            L.tileLayer(
+                'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                    maxZoom: 19,
+                },
+            ).addTo(map);
             L.control.zoom({ position: 'topright' }).addTo(map);
 
             function normalizeDistrictName(value) {
                 return String(value ?? '')
-                    .replace(/^kecamatan\s+/i, '')
                     .trim()
+                    .replace(/^kecamatan\s+/i, '')
                     .replace(/\s+/g, ' ')
-                    .toLocaleLowerCase('id-ID');
+                    .toLowerCase();
             }
 
             function featureDistrictName(feature) {
-                return feature.properties.kecamatan ?? feature.properties.nama_kecamatan ?? '';
+                const properties = feature.properties ?? {};
+
+                return String(
+                    properties.kecamatan
+                    || properties.WADMKC
+                    || properties.NAMOBJ
+                    || properties.NAME_3
+                    || properties.nama
+                    || properties.KECAMATAN
+                    || '',
+                ).trim();
             }
 
             function featureRegion(feature) {
@@ -1034,7 +1053,7 @@
 
                 const totalRow = document.createElement('tr');
                 totalRow.append(
-                    createTableCell('Total Keseluruhan'),
+                    createTableCell('Total Akhir'),
                     createTableCell(`${validDistricts.length}/${districts.length} kecamatan memiliki data`),
                     createTableCell(hasCaseData ? numberFormat.format(totalCases) : '—', 'text-end'),
                     createTableCell(hasCaseData ? numberFormat.format(totalDeaths) : '—', 'text-end'),
@@ -1193,26 +1212,51 @@
 
                 sizeControl.onAdd = () => {
                     const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
-                    mapSizeButton = L.DomUtil.create('button', 'map-size-button', container);
-                    mapSizeButton.type = 'button';
-                    mapSizeButton.textContent = '⛶';
-                    mapSizeButton.title = 'Perbesar layar peta';
-                    mapSizeButton.setAttribute('aria-label', 'Perbesar layar peta');
                     L.DomEvent.disableClickPropagation(container);
-                    mapSizeButton.addEventListener('click', toggleMapSize);
+
+                    [
+                        { label: 'Perkecil tinggi peta', text: '−', action: () => adjustMapHeight(-120) },
+                        { label: 'Perbesar tinggi peta', text: '+', action: () => adjustMapHeight(120) },
+                        { label: 'Perbesar layar peta', text: '⛶', action: toggleMapSize },
+                    ].forEach(({ label, text, action }) => {
+                        const button = L.DomUtil.create('button', 'map-size-button', container);
+                        button.type = 'button';
+                        button.textContent = text;
+                        button.title = label;
+                        button.setAttribute('aria-label', label);
+                        button.addEventListener('click', action);
+
+                        if (action === toggleMapSize) {
+                            mapSizeButton = button;
+                        }
+                    });
 
                     return container;
                 };
                 sizeControl.addTo(map);
             }
 
+            function adjustMapHeight(amount) {
+                if (mapCard.classList.contains('is-expanded')) {
+                    return;
+                }
+
+                const currentHeight = mapElement.clientHeight;
+                const nextHeight = Math.max(420, Math.min(1200, currentHeight + amount));
+
+                mapElement.style.setProperty('--map-canvas-height', `${nextHeight}px`);
+                window.requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+            }
+
             function toggleMapSize() {
                 const isExpanded = mapCard.classList.toggle('is-expanded');
 
                 document.body.classList.toggle('map-expanded', isExpanded);
+                const label = isExpanded ? 'Kembalikan ukuran peta' : 'Perbesar layar peta';
+
                 mapSizeButton.textContent = isExpanded ? '×' : '⛶';
-                mapSizeButton.title = isExpanded ? 'Kembalikan ukuran peta' : 'Perbesar layar peta';
-                mapSizeButton.setAttribute('aria-label', mapSizeButton.title);
+                mapSizeButton.title = label;
+                mapSizeButton.setAttribute('aria-label', label);
                 window.requestAnimationFrame(() => map.invalidateSize({ pan: false }));
             }
 

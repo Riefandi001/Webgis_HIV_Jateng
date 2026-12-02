@@ -3,11 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\FaskesRujukan;
-use App\Models\KasusLeptospirosis;
 use App\Models\TitikRawanBanjir;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -18,143 +16,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $features = $this->districtFeatures();
-        $densities = $this->populationDensities();
-        $highRiskDistricts = ['Ambarawa', 'Gayamsari', 'Genuk', 'Pedurungan', 'Semarang Utara', 'Ungaran Barat'];
-        $mediumRiskDistricts = ['Banyubiru', 'Bandungan', 'Bawen', 'Bergas', 'Semarang Barat', 'Semarang Timur', 'Tembalang', 'Tugu', 'Tuntang'];
-        $caseRecords = [];
         $timestamp = now()->toDateTimeString();
 
-        foreach ($features as $feature) {
-            $properties = $feature['properties'];
-            $name = $properties['kecamatan'];
-            $code = $properties['kode_kec'];
-            $kabupaten = $properties['kab_kota'] === 'Semarang';
-            $kabKota = $kabupaten ? 'Kabupaten Semarang' : 'Kota Semarang';
-            $risk = in_array($name, $highRiskDistricts, true)
-                ? 'Tinggi'
-                : (in_array($name, $mediumRiskDistricts, true) ? 'Sedang' : 'Rendah');
-            $seed = crc32($code);
-            $baseCases = match ($risk) {
-                'Tinggi' => 8 + ($seed % 7),
-                'Sedang' => 3 + ($seed % 5),
-                default => $seed % 4,
-            };
-
-            foreach ([2024 => 1.0, 2025 => 1.12, 2026 => 1.24] as $year => $trend) {
-                $yearSeed = crc32($code.'-'.$year);
-                $cases = (int) round($baseCases * $trend);
-                $deaths = min($cases, intdiv($cases, 30) + ($cases >= 8 && $yearSeed % 19 === 0 ? 1 : 0));
-
-                $caseRecords[] = [
-                    'kode_kec' => $code,
-                    'nama_kecamatan' => $name,
-                    'kab_kota' => $kabKota,
-                    'tahun' => (string) $year,
-                    'jumlah_kasus' => $cases,
-                    'jumlah_meninggal' => $deaths,
-                    'status_risiko_banjir' => $risk,
-                    'kepadatan_penduduk' => $densities[$name],
-                    'created_at' => $timestamp,
-                    'updated_at' => $timestamp,
-                ];
-            }
-        }
-
-        KasusLeptospirosis::query()->upsert(
-            $caseRecords,
-            ['kode_kec', 'tahun'],
-            [
-                'nama_kecamatan',
-                'kab_kota',
-                'jumlah_kasus',
-                'jumlah_meninggal',
-                'status_risiko_banjir',
-                'kepadatan_penduduk',
-                'updated_at',
-            ],
-        );
-
+        $this->call(KasusLeptospirosisSeeder::class);
         $this->seedReferralFacilities($timestamp);
         $this->seedFloodRiskLocations($timestamp);
-    }
-
-    /**
-     * @return array<int, array{properties: array{kode_kec: string, kecamatan: string, kab_kota: string}}>
-     */
-    private function districtFeatures(): array
-    {
-        $path = public_path('geojson/semarang_35_kecamatan.geojson');
-        $contents = file_get_contents($path);
-
-        if ($contents === false) {
-            throw new RuntimeException('GeoJSON kecamatan tidak dapat dibaca: '.$path);
-        }
-
-        $geoJson = json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
-        $features = $geoJson['features'] ?? null;
-
-        if (! is_array($features) || count($features) !== 35) {
-            throw new RuntimeException('GeoJSON harus memuat tepat 35 fitur kecamatan.');
-        }
-
-        foreach ($features as $feature) {
-            $properties = $feature['properties'] ?? [];
-
-            if (
-                blank($properties['kode_kec'] ?? null)
-                || blank($properties['kecamatan'] ?? null)
-                || ! in_array($properties['kab_kota'] ?? null, ['Kota Semarang', 'Semarang'], true)
-            ) {
-                throw new RuntimeException('Setiap fitur harus memiliki kode_kec, kecamatan, dan kab_kota yang valid.');
-            }
-        }
-
-        return $features;
-    }
-
-    /**
-     * @return array<string, float>
-     */
-    private function populationDensities(): array
-    {
-        return [
-            'Ngaliyan' => 3900,
-            'Tugu' => 1400,
-            'Semarang Utara' => 10100,
-            'Semarang Timur' => 10600,
-            'Semarang Tengah' => 10200,
-            'Pedurungan' => 9500,
-            'Semarang Selatan' => 12100,
-            'Gayamsari' => 12800,
-            'Genuk' => 4300,
-            'Candisari' => 11600,
-            'Gajahmungkur' => 9000,
-            'Tembalang' => 4900,
-            'Semarang Barat' => 8500,
-            'Mijen' => 1400,
-            'Banyumanik' => 4600,
-            'Gunungpati' => 2000,
-            'Getasan' => 700,
-            'Tengaran' => 1300,
-            'Pabelan' => 900,
-            'Tuntang' => 1200,
-            'Susukan' => 800,
-            'Suruh' => 750,
-            'Sumowono' => 500,
-            'Banyubiru' => 700,
-            'Jambu' => 400,
-            'Bringin' => 700,
-            'Bergas' => 1800,
-            'Ambarawa' => 2800,
-            'Bawen' => 1500,
-            'Bancak' => 250,
-            'Kaliwungu' => 600,
-            'Pringapus' => 1000,
-            'Ungaran Barat' => 3000,
-            'Ungaran Timur' => 2700,
-            'Bandungan' => 1500,
-        ];
     }
 
     private function seedReferralFacilities(string $timestamp): void
