@@ -109,11 +109,29 @@
             .hiv-footer {
                 background: var(--hiv-primary-dark);
                 color: #e2eeeb;
-                padding: 1.75rem 0;
+                padding: 3rem 0 1.25rem;
             }
 
             .hiv-footer a {
                 color: #fff;
+                text-decoration-color: transparent;
+                text-underline-offset: 0.2em;
+                transition: color 0.15s ease, text-decoration-color 0.15s ease;
+            }
+
+            .hiv-footer a:hover,
+            .hiv-footer a:focus-visible {
+                color: #fff;
+                text-decoration: underline;
+                text-decoration-color: currentColor;
+            }
+
+            .hiv-footer-heading {
+                color: #fff;
+            }
+
+            .hiv-footer-copy {
+                color: #d2e3df;
             }
 
             @media (max-width: 575.98px) {
@@ -158,8 +176,48 @@
 
         <footer class="hiv-footer">
             <div class="container">
-                <p class="mb-1 fw-semibold">Sumber data: Dinas Kesehatan Provinsi Jawa Tengah.</p>
-                <p class="mb-0 small">Peta batas administrasi digunakan untuk visualisasi kabupaten/kota. Data ditampilkan sesuai periode surveilans 2024–2026.</p>
+                <div class="row g-4">
+                    <section class="col-12 col-md-6 col-lg-4" aria-labelledby="footer-portal-heading">
+                        <h2 class="h5 hiv-footer-heading" id="footer-portal-heading">WebGIS HIV Jawa Tengah</h2>
+                        <p class="hiv-footer-copy">Visualisasi spasial pemeriksaan HIV dan ODHIV baru di 35 Kabupaten/Kota Jawa Tengah periode 2024–2026.</p>
+                        <p class="small hiv-footer-copy mb-0">Portal ini merupakan bagian dari Projek Teknologi Informasi Kesehatan yang memvisualisasikan data terbuka Dinas Kesehatan Provinsi Jawa Tengah.</p>
+                    </section>
+
+                    <nav class="col-12 col-md-6 col-lg-2" aria-labelledby="footer-navigation-heading">
+                        <h2 class="h5 hiv-footer-heading" id="footer-navigation-heading">Navigasi Cepat</h2>
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2"><a href="{{ route('hiv-jateng.index') }}">Beranda/Peta</a></li>
+                            <li class="mb-2"><a href="{{ route('analisis.index') }}">Analisis</a></li>
+                            <li class="mb-2"><a href="{{ route('wilayah.index') }}">Profil Wilayah</a></li>
+                            <li class="mb-2"><a href="{{ route('informasi.index') }}">Informasi Surveilans</a></li>
+                            <li><a href="{{ route('login') }}">Login Admin</a></li>
+                        </ul>
+                    </nav>
+
+                    <section class="col-12 col-md-6 col-lg-3" aria-labelledby="footer-data-heading">
+                        <h2 class="h5 hiv-footer-heading" id="footer-data-heading">Sumber Data</h2>
+                        <p><a href="https://data.jatengprov.go.id/organization/dinas-kesehatan-provinsi-jawa-tengah?q=Jumlah+Pemeriksaan+HIV+Dan+ODHIV+Baru&amp;sort=score+desc%2C+metadata_modified+desc" target="_blank" rel="noopener noreferrer">Open Data Jateng — Pemeriksaan HIV &amp; ODHIV Baru</a></p>
+                        <p class="small hiv-footer-copy mb-0">Batas administrasi GeoJSON digunakan untuk visualisasi 35 kabupaten/kota pada periode surveilans 2024–2026.</p>
+                    </section>
+
+                    <section class="col-12 col-md-6 col-lg-3" aria-labelledby="footer-contact-heading">
+                        <h2 class="h5 hiv-footer-heading" id="footer-contact-heading">Kontak &amp; Instansi Terkait</h2>
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2"><a href="https://dinkes.jatengprov.go.id/dinas-kesehatan-provinsi-jawa-tengah-dinkes-jateng/" target="_blank" rel="noopener noreferrer">Situs Resmi Dinkes Provinsi Jawa Tengah</a></li>
+                            <li class="mb-2"><a href="mailto:dinkes@jatengprov.go.id">dinkes@jatengprov.go.id</a></li>
+                            <li><a href="tel:+62243511351">(024) 3511351</a></li>
+                        </ul>
+                    </section>
+                </div>
+
+                <div class="row g-2 align-items-center mt-4 pt-3 border-top border-light border-opacity-25">
+                    <div class="col-12 col-md-6">
+                        <p class="small mb-0">© {{ date('Y') }} WebGIS HIV Jawa Tengah · Projek Teknologi Informasi Kesehatan.</p>
+                    </div>
+                    <div class="col-12 col-md-6 text-md-end">
+                        <p class="small mb-0">Dibangun dengan Laravel, Bootstrap 5, Leaflet, &amp; Chart.js.</p>
+                    </div>
+                </div>
             </div>
         </footer>
 

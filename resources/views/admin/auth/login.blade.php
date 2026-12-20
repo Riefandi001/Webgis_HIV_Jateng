@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="row justify-content-center">
-        <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+        <div class="col-12 col-sm-10 col-md-7 col-lg-6 col-xl-5">
             <section class="card border-0 shadow-sm">
                 <div class="card-body p-4 p-lg-5">
                     <p class="text-uppercase text-success fw-semibold small mb-2">Area administrator</p>
@@ -39,7 +39,7 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        <div class="mb-4">
+                        <div class="mb-3">
                             <label class="form-label" for="password">Kata sandi</label>
                             <input
                                 class="form-control @error('password') is-invalid @enderror"
@@ -53,6 +53,14 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
+
+                        <div class="mb-4">
+                            <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}"></div>
+                            @error('turnstile')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
+
                         <button class="btn btn-success w-100" type="submit">Masuk</button>
                     </form>
                 </div>
@@ -60,3 +68,7 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+@endpush
