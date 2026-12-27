@@ -14,6 +14,13 @@ class PetaControllerTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withSession(['turnstile_verified' => true]);
+    }
+
     public function test_legacy_page_displays_the_leptospirosis_surveillance_dashboard(): void
     {
         Cache::put(config('services.leptospirosis.cache_keys.last_synced_at'), '2026-12-02T10:00:00+07:00');

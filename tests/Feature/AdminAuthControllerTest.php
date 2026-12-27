@@ -5,15 +5,25 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AdminAuthControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_login_page_is_available_without_authentication(): void
+    protected function setUp(): void
     {
-        $this->get('/login')
+        parent::setUp();
+
+        config(['services.turnstile.secret_key' => 'turnstile-test-secret']);
+    }
+
+    public function test_login_page_is_available_to_an_unauthed_verified_visitor(): void
+    {
+        $this->withSession(['turnstile_verified' => true])
+            ->get('/login')
             ->assertOk()
             ->assertViewIs('admin.auth.login')
             ->assertSee('Login Admin');
@@ -28,12 +38,17 @@ class AdminAuthControllerTest extends TestCase
         $admin = User::query()->where('email', 'admin@jateng-hiv.test')->firstOrFail();
         $this->assertTrue($admin->is_admin);
 
-        $this->post('/login', [
+        $this->fakeSuccessfulTurnstile();
+
+        $this->withSession(['turnstile_verified' => true])->post('/login', [
             'email' => 'admin@jateng-hiv.test',
             'password' => 'password123',
+            'cf-turnstile-response' => 'valid-token',
         ])->assertRedirect(route('admin.hiv.index'));
 
         $this->assertAuthenticatedAs($admin);
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+            && $request['response'] === 'valid-token');
     }
 
     public function test_non_admin_account_cannot_log_in_to_the_admin_portal(): void
@@ -43,18 +58,22 @@ class AdminAuthControllerTest extends TestCase
             'password' => 'user-password',
         ]);
 
-        $this->from('/login')->post('/login', [
+        $this->fakeSuccessfulTurnstile();
+
+        $this->withSession(['turnstile_verified' => true])->from('/login')->post('/login', [
             'email' => $user->email,
             'password' => 'user-password',
+            'cf-turnstile-response' => 'valid-token',
         ])->assertRedirect('/login')
             ->assertInvalid(['email']);
 
         $this->assertGuest();
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
     }
 
     public function test_login_rejects_non_string_email_input(): void
     {
-        $this->from('/login')->post('/login', [
+        $this->withSession(['turnstile_verified' => true])->from('/login')->post('/login', [
             'email' => ['not-an-email'],
             'password' => 'password123',
         ])->assertRedirect('/login')
@@ -67,14 +86,54 @@ class AdminAuthControllerTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $this->post('/login', [
+        $this->fakeSuccessfulTurnstile();
+
+        $this->withSession(['turnstile_verified' => true])->post('/login', [
             'email' => 'admin@jateng-hiv.test',
             'password' => 'password123',
+            'cf-turnstile-response' => 'valid-token',
         ])->assertRedirect(route('admin.hiv.index'));
 
         $this->post(route('admin.logout'))
             ->assertRedirect(route('hiv-jateng.index'));
 
         $this->assertGuest();
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    }
+
+    public function test_failed_login_turnstile_keeps_the_email_input(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://challenges.cloudflare.com/turnstile/v0/siteverify' => Http::response([
+                'success' => false,
+                'error-codes' => ['invalid-input-response'],
+            ]),
+        ]);
+
+        $this->withSession(['turnstile_verified' => true])
+            ->from('/login')
+            ->post('/login', [
+                'email' => 'admin@jateng-hiv.test',
+                'password' => 'password123',
+                'cf-turnstile-response' => 'invalid-token',
+            ])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors([
+                'turnstile' => 'Verifikasi keamanan gagal. Silakan ulangi.',
+            ])
+            ->assertSessionHas('_old_input.email', 'admin@jateng-hiv.test');
+
+        $this->assertGuest();
+
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    }
+
+    private function fakeSuccessfulTurnstile(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://challenges.cloudflare.com/turnstile/v0/siteverify' => Http::response(['success' => true]),
+        ]);
     }
 }

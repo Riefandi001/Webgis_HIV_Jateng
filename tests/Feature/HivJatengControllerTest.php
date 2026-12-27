@@ -10,6 +10,13 @@ class HivJatengControllerTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withSession(['turnstile_verified' => true]);
+    }
+
     public function test_public_dashboard_renders_yearly_statistics_and_jawa_tengah_map(): void
     {
         $this->createRecord('33.74', 'Kota Semarang', 2026, 1200, 24, '2.00');

@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\TurnstileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 
 class AdminAuthController extends Controller
 {
@@ -21,45 +20,30 @@ class AdminAuthController extends Controller
         return view('admin.auth.login');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, TurnstileService $turnstile): RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+        ], [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.string' => 'Kata sandi tidak valid.',
         ]);
 
-        // 1. Cek apakah token dari widget terkirim
         $turnstileToken = $request->input('cf-turnstile-response');
+        $result = $turnstile->verify(
+            is_string($turnstileToken) ? $turnstileToken : null,
+            $request->ip(),
+        );
 
-        if (! $turnstileToken) {
+        if (! $result['success']) {
             return back()
-                ->withErrors(['turnstile' => 'Silakan selesaikan verifikasi keamanan Cloudflare terlebih dahulu.'])
+                ->withErrors(['turnstile' => $result['message']])
                 ->withInput($request->only('email'));
         }
 
-        // 2. Kirim token ke REST API siteverify Cloudflare
-        try {
-            $verifyResponse = Http::asForm()->timeout(10)->post(
-                'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-                [
-                    'secret' => config('services.turnstile.secret_key'),
-                    'response' => $turnstileToken,
-                    'remoteip' => $request->ip(),
-                ]
-            );
-        } catch (ConnectionException $e) {
-            return back()
-                ->withErrors(['turnstile' => 'Tidak dapat terhubung ke server verifikasi Cloudflare. Periksa koneksi internet atau konfigurasi SSL PHP.'])
-                ->withInput($request->only('email'));
-        }
-
-        // 3. Tolak login jika verifikasi gagal
-        if (! $verifyResponse->successful() || ! $verifyResponse->json('success')) {
-            return back()
-                ->withErrors(['turnstile' => 'Verifikasi keamanan gagal atau kedaluwarsa. Silakan ulangi.'])
-                ->withInput($request->only('email'));
-        }
-        
         if (! Auth::attempt($credentials)) {
             throw ValidationException::withMessages([
                 'email' => 'Email atau kata sandi tidak valid.',

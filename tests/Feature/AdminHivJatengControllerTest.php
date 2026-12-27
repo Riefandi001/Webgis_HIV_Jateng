@@ -12,6 +12,13 @@ class AdminHivJatengControllerTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withSession(['turnstile_verified' => true]);
+    }
+
     public function test_non_admin_user_is_forbidden_from_the_admin_dashboard(): void
     {
         $this->actingAs(User::factory()->create())

@@ -10,6 +10,13 @@ class HivJatengAnalysisControllerTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withSession(['turnstile_verified' => true]);
+    }
+
     public function test_analysis_page_lists_35_regions_and_compares_2024_to_2026(): void
     {
         $this->createYearlyRecords();

@@ -5,8 +5,12 @@ use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\FasilitasController;
 use App\Http\Controllers\HivJatengController;
 use App\Http\Controllers\PetaController;
+use App\Http\Controllers\TurnstileVerificationController;
 use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/verifikasi', [TurnstileVerificationController::class, 'show'])->name('turnstile.show');
+Route::post('/verifikasi', [TurnstileVerificationController::class, 'verify'])->name('turnstile.verify');
 
 Route::get('/', [HivJatengController::class, 'index'])->name('hiv-jateng.index');
 Route::get('/legacy', [PetaController::class, 'index'])->name('peta.index');
